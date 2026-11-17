@@ -1,0 +1,21 @@
+# Geheimnisse
+.env
+*.env
+*.pass
+*.key
+*.pem
+.vault_pass*
+secrets/
+
+# Backups und Exporte mit Daten
+*.sql
+*.sql.gz
+*.tar
+*.tar.gz
+
+# Betriebssystem und Editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+*.swp
