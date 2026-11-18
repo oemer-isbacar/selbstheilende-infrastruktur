@@ -1,0 +1,5 @@
+; Vorlage: nach /etc/shop/db.ini kopieren und Passwort eintragen
+host = 10.10.10.22
+name = shop
+user = shopuser
+pass = HIER_PASSWORT_EINTRAGEN

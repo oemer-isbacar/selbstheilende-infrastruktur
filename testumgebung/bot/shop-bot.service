@@ -1,0 +1,14 @@
+[Unit]
+Description=Bestell-Bot Testumgebung Webshop
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/shop-bot/bot.py
+Environment=SHOP_URL=http://10.10.10.21/bestellen.php
+Environment=INTERVALL=2
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
