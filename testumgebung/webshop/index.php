@@ -66,5 +66,5 @@ footer{background:var(--wald);color:#b9c8b2;text-align:center;padding:22px;font-
 <?php endforeach; ?>
 </table>
 </main>
-<footer>&copy; 2026 Schwarzwald Outdoor GmbH (fiktives Unternehmen) · Testbetrieb · ausgeliefert von <?= e(gethostname()) ?></footer>
+<footer>&copy; 2026 Schwarzwald Outdoor GmbH · Testbetrieb · ausgeliefert von <?= e(gethostname()) ?></footer>
 </body></html>

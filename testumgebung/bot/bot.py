@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bestell-Bot für die Testumgebung.
 
-Bestellt in festen Abständen mit zufälligen fiktiven Kunden aus kunden.csv
+Bestellt in festen Abständen mit zufälligen Testkunden aus kunden.csv
 und protokolliert jede Antwort mit Zeitstempel. Aus dem Protokoll lassen sich
 Ausfallzeit und verlorene Bestellungen bei Failover-Tests ablesen.
 """
