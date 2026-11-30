@@ -9,6 +9,8 @@ secrets/
 
 # Backups und Exporte mit Daten
 *.sql
+# Ausnahme: Schema ohne Kundendaten fuer die Testumgebung
+!testumgebung/datenbank/schema.sql
 *.sql.gz
 *.tar
 *.tar.gz
