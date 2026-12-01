@@ -15,6 +15,7 @@ Ein kleiner Webshop-Betrieb bekommt eine Infrastruktur, die typische Störungen 
 
 | Ordner | Inhalt |
 |---|---|
+| `proxmox/` | Cluster-Konfiguration (corosync.conf mit QDevice) als Nachweis |
 | `ansible/` | Inventar und Playbooks für die Störfälle |
 | `prometheus/` | Konfiguration und Alarmregeln |
 | `alertmanager/` | Weiterleitung der Alarme an n8n |
