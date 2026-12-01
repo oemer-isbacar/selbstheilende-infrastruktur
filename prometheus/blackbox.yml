@@ -1,0 +1,23 @@
+# blackbox_exporter auf o-ops-01
+# Ziel auf dem System: /etc/prometheus/blackbox.yml
+# Prüfen: prometheus-blackbox-exporter --config.check --config.file /etc/prometheus/blackbox.yml
+
+modules:
+  # HTTP-Prüfung des Shops (R1). Erfolg nur bei Status 200 UND wenn die Seite nicht meldet,
+  # dass die Datenbank nicht erreichbar ist. Der Shop liefert in diesem Fall trotzdem Status 200
+  # (testumgebung/webshop/index.php), ohne diese Prüfung bliebe ein Datenbankausfall unbemerkt.
+  http_shop:
+    prober: http
+    timeout: 5s
+    http:
+      valid_status_codes: [200]
+      preferred_ip_protocol: ip4
+      fail_if_body_matches_regexp:
+        - "Datenbank ist im Moment nicht erreichbar"
+
+  # Ping der Proxmox-Knoten und des QDevice (R3)
+  icmp:
+    prober: icmp
+    timeout: 3s
+    icmp:
+      preferred_ip_protocol: ip4

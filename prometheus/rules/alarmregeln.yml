@@ -1,0 +1,80 @@
+# Alarmregeln laut Planung/07_Alarmregeln.md (Tabelle 24)
+# Ziel auf dem System: /etc/prometheus/rules/alarmregeln.yml
+# Prüfen: promtool check rules /etc/prometheus/rules/alarmregeln.yml
+#
+# Labels für n8n (Phase 06):
+#   reaktion: playbook | keine | heartbeat
+#   playbook: Name des Ansible-Playbooks
+#   stufe:    info_oder_dringend (Reparatur, dann Info bzw. nach zwei Fehlversuchen Dringend) | dringend
+# Annotationen ohne Kundendaten.
+
+groups:
+  - name: shop
+    rules:
+      # R1: Shop liefert keinen Status 200 oder meldet "Datenbank nicht erreichbar"
+      - alert: ShopNichtErreichbar
+        expr: probe_success{job="shop_http"} == 0 or probe_http_status_code{job="shop_http"} != 200
+        for: 1m
+        labels:
+          regel: R1
+          reaktion: playbook
+          playbook: dienste_pruefen
+          stufe: info_oder_dringend
+        annotations:
+          summary: "Shop auf {{ $labels.instance }} nicht erreichbar"
+          description: "Die HTTP-Prüfung des Shops schlägt seit mindestens 1 Minute fehl (kein Status 200 oder Datenbank nicht erreichbar)."
+
+      # R2: Dateisystem / auf einer VM über 85 % belegt
+      - alert: FestplatteFastVoll
+        expr: (1 - node_filesystem_avail_bytes{job="node", rolle="vm", mountpoint="/"} / node_filesystem_size_bytes{job="node", rolle="vm", mountpoint="/"}) * 100 > 85
+        for: 1m
+        labels:
+          regel: R2
+          reaktion: playbook
+          playbook: speicher_aufraeumen
+          stufe: info_oder_dringend
+        annotations:
+          summary: "Festplatte auf {{ $labels.instance }} zu {{ $value | printf \"%.0f\" }} % belegt"
+          description: "Das Dateisystem / ist seit mindestens 1 Minute über 85 % belegt. Ziel nach dem Aufräumen: unter 70 %."
+
+      # R3: Proxmox-Knoten ausgefallen (node_exporter nicht erreichbar UND keine Antwort auf Ping)
+      - alert: KnotenAusgefallen
+        expr: up{job="node", rolle="knoten"} == 0 and on(instance) probe_success{job="ping", rolle="knoten"} == 0
+        for: 1m
+        labels:
+          regel: R3
+          reaktion: keine
+          stufe: dringend
+        annotations:
+          summary: "Server {{ $labels.instance }} ausgefallen"
+          description: "Der Server antwortet seit mindestens 1 Minute weder dem node_exporter noch auf Ping. Proxmox HA startet die VMs auf dem anderen Server neu."
+
+      # R4: letzte erfolgreiche Sicherung älter als 26 h
+      # OFFEN bis Phase 05: Die Metrik backup_last_success_timestamp_seconds schreibt erst das
+      # Sicherungsskript auf o-db-01 (Textfile-Collector des node_exporter). Bis dahin liefert
+      # der Ausdruck keine Werte und die Regel löst nie aus.
+      - alert: SicherungZuAlt
+        expr: time() - backup_last_success_timestamp_seconds{job="node", instance="o-db-01"} > 26 * 3600
+        for: 1m
+        labels:
+          regel: R4
+          reaktion: playbook
+          playbook: sicherung_neu
+          stufe: info_oder_dringend
+        annotations:
+          summary: "Letzte Sicherung auf {{ $labels.instance }} älter als 26 Stunden"
+          description: "Die letzte erfolgreiche Datenbanksicherung ist {{ $value | humanizeDuration }} alt."
+
+  - name: ueberwachung
+    rules:
+      # R5 (Kann-Ziel): Watchdog für die Totmannschaltung. Ist immer aktiv.
+      # Alertmanager meldet ihn laufend weiter. Bleibt er aus, ist die Überwachung selbst gestört.
+      # Ziel (Heartbeat an Uptime Kuma auf o-cloud-01) wird in Phase 07 eingetragen.
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          regel: R5
+          reaktion: heartbeat
+        annotations:
+          summary: "Watchdog: Überwachungskette funktioniert"
+          description: "Dieser Alarm ist immer aktiv. Bleibt er beim Empfänger aus, ist Prometheus oder Alertmanager gestört."

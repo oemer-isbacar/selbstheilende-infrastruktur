@@ -1,0 +1,4 @@
+# Startparameter des blackbox_exporter
+# Ziel auf dem System: /etc/default/prometheus-blackbox-exporter
+# Nur auf o-ops-01 selbst erreichbar (IP-Plan, Tabelle 19)
+ARGS="--config.file /etc/prometheus/blackbox.yml --web.listen-address=127.0.0.1:9115"

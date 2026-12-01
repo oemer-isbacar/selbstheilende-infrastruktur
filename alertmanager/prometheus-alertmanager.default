@@ -1,0 +1,4 @@
+# Startparameter des Alertmanager
+# Ziel auf dem System: /etc/default/prometheus-alertmanager
+# Nur auf o-ops-01 selbst erreichbar (IP-Plan, Tabelle 19). Kein Alertmanager-Verbund, Port 9094 aus.
+ARGS="--web.listen-address=127.0.0.1:9093 --cluster.listen-address="
