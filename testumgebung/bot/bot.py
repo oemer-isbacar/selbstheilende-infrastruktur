@@ -10,6 +10,9 @@ from datetime import datetime
 
 SHOP = os.environ.get("SHOP_URL", "http://10.10.10.21/bestellen.php")
 INTERVALL = float(os.environ.get("INTERVALL", "2"))
+# Optional: zufälliger Abstand zwischen INTERVALL und INTERVALL_MAX Sekunden (Grundlast im Alltag).
+# Nicht gesetzt: fester Abstand INTERVALL (für Messungen bei Tests).
+INTERVALL_MAX = float(os.environ.get("INTERVALL_MAX", "0"))
 LOG = os.environ.get("LOGDATEI", "/var/log/shop-bot.log")
 KUNDEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kunden.csv")
 PRODUKTE = range(1, 9)
@@ -25,7 +28,10 @@ def log(text):
 def main():
     with open(KUNDEN, encoding="utf-8") as f:
         kunden = list(csv.DictReader(f, delimiter=";"))
-    log(f"START Ziel={SHOP} Intervall={INTERVALL}s Kunden={len(kunden)}")
+    if INTERVALL_MAX > INTERVALL:
+        log(f"START Ziel={SHOP} Intervall=zufällig {INTERVALL}-{INTERVALL_MAX}s Kunden={len(kunden)}")
+    else:
+        log(f"START Ziel={SHOP} Intervall={INTERVALL}s Kunden={len(kunden)}")
     while True:
         k = random.choice(kunden)
         daten = {
@@ -41,7 +47,10 @@ def main():
                 log(f"OK id={r.get('id')} server={r.get('server')} kunde={k['name']}")
         except Exception as fehler:
             log(f"FEHLER {type(fehler).__name__}: {fehler}")
-        time.sleep(INTERVALL)
+        if INTERVALL_MAX > INTERVALL:
+            time.sleep(random.uniform(INTERVALL, INTERVALL_MAX))
+        else:
+            time.sleep(INTERVALL)
 
 
 if __name__ == "__main__":

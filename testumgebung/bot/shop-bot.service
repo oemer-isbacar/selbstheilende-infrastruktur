@@ -6,7 +6,10 @@ Wants=network-online.target
 [Service]
 ExecStart=/usr/bin/python3 /opt/shop-bot/bot.py
 Environment=SHOP_URL=http://10.10.10.21/bestellen.php
-Environment=INTERVALL=2
+# Alltag: zufällig alle 30 bis 300 Sekunden eine Bestellung.
+# Für Messungen bei Tests: INTERVALL=2 und die Zeile INTERVALL_MAX entfernen.
+Environment=INTERVALL=30
+Environment=INTERVALL_MAX=300
 Restart=always
 RestartSec=5
 

@@ -2,4 +2,6 @@
 host = 10.10.10.22
 name = shop
 user = shopuser
-pass = HIER_PASSWORT_EINTRAGEN
+; Passwort in doppelten Anführungszeichen, sonst bricht das Einlesen bei Sonderzeichen wie ! ab.
+; Das Passwort selbst darf dann kein " und kein $ enthalten.
+pass = "HIER_PASSWORT_EINTRAGEN"
