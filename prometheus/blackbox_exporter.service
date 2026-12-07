@@ -1,0 +1,18 @@
+[Unit]
+Description=Blackbox Exporter
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=blackbox
+Group=blackbox
+ExecStart=/usr/local/bin/blackbox_exporter \
+  --config.file=/etc/blackbox_exporter/blackbox.yml
+ExecReload=/bin/kill -HUP $MAINPID
+AmbientCapabilities=CAP_NET_RAW
+Restart=always
+RestartSec=2s
+
+[Install]
+WantedBy=multi-user.target
