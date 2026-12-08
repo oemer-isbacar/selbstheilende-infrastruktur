@@ -1,0 +1,47 @@
+groups:
+  - name: shop
+    rules:
+      - alert: ShopNichtErreichbar
+        expr: probe_success{job="blackbox_http"} == 0
+        for: 1m
+        labels:
+          schwere: "reparatur"
+          playbook: "dienste_pruefen"
+        annotations:
+          zusammenfassung: "Shop nicht erreichbar oder Datenbankfehler"
+
+  - name: server
+    rules:
+      - alert: FestplatteFastVoll
+        expr: (1 - node_filesystem_avail_bytes{job="node", mountpoint="/", name=~"o-web-01|o-db-01|o-ops-01"} / node_filesystem_size_bytes{job="node", mountpoint="/", name=~"o-web-01|o-db-01|o-ops-01"}) * 100 > 85 
+        for: 1m
+        labels:
+          schwere: "reparatur"
+          playbook: "speicher_aufraeumen"
+        annotations:
+          zusammenfassung: "Festplatte über 85 % belegt"
+      - alert: KnotenAusgefallen
+        expr: up{job="node", name=~"o-pve-01|o-pve-02"} == 0 and on(name) probe_success{job="blackbox_icmp"} == 0
+        for: 1m
+        labels:
+          schwere: "dringend"
+        annotations:
+          zusammenfassung: "Proxmox-Knoten ausgefallen (node_exporter und Ping)"
+
+  - name: betrieb
+    rules:
+      - alert: SicherungZuAlt
+        expr: time() - shop_sicherung_letzter_erfolg_timestamp_seconds > 26 * 3600
+        for: 1m
+        labels:
+          schwere: "reparatur"
+          playbook: "sicherung_neu"
+        annotations:
+          zusammenfassung: "Letzte erfolgreiche Sicherung älter als 26 Stunden"
+
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          schwere: "lebenszeichen"
+        annotations:
+          zusammenfassung: "Lebenszeichen der Überwachung, ist immer aktiv"

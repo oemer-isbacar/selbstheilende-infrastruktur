@@ -2,6 +2,14 @@ global:
   scrape_interval: 15s
   evaluation_interval: 15s
 
+alerting:
+  alertmanagers:
+    - static_configs:
+      - targets: ["localhost:9093"]
+
+rule_files:
+  - "/etc/prometheus/rules/*.yml"
+
 scrape_configs:
   - job_name: "prometheus"
     static_configs:
@@ -9,12 +17,21 @@ scrape_configs:
 
   - job_name: "node"
     static_configs:
-      - targets:
-          - "10.10.10.11:9100"
-          - "10.10.10.12:9100"
-          - "10.10.10.21:9100"
-          - "10.10.10.22:9100"
-          - "10.10.10.23:9100"
+      - targets: ["10.10.10.11:9100"]
+        labels:
+          name: "o-pve-01"
+      - targets: ["10.10.10.12:9100"]
+        labels:
+          name: "o-pve-02"
+      - targets: ["10.10.10.21:9100"]
+        labels:
+          name: "o-web-01"
+      - targets: ["10.10.10.22:9100"]
+        labels:
+          name: "o-db-01"
+      - targets: ["10.10.10.23:9100"]
+        labels:
+          name: "o-ops-01"
 
   - job_name: "blackbox_http"
     metrics_path: /probe
@@ -22,6 +39,8 @@ scrape_configs:
       module: [http_shop]
     static_configs:
       - targets: ["http://10.10.10.21/"]
+        labels:
+          name: "o-web-01"
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
@@ -35,7 +54,12 @@ scrape_configs:
     params:
       module: [icmp]
     static_configs:
-      - targets: ["10.10.10.11", "10.10.10.12"]
+      - targets: ["10.10.10.11"]
+        labels:
+          name: "o-pve-01"
+      - targets: ["10.10.10.12"]
+        labels:
+          name: "o-pve-02"
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
@@ -43,4 +67,8 @@ scrape_configs:
         target_label: instance
       - target_label: __address__
         replacement: localhost:9115
+
+  - job_name: "alertmanager"
+    static_configs:
+      - targets: ["localhost:9093"]
 
