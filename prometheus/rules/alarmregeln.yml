@@ -31,13 +31,13 @@ groups:
   - name: betrieb
     rules:
       - alert: SicherungZuAlt
-        expr: time() - shop_sicherung_letzter_erfolg_timestamp_seconds > 26 * 3600
+        expr: time() - shop_sicherung_letzter_erfolg_timestamp_seconds > 26 * 3600 or absent(shop_sicherung_letzter_erfolg_timestamp_seconds{name="o-db-01"})
         for: 1m
         labels:
           schwere: "reparatur"
           playbook: "sicherung_neu"
         annotations:
-          zusammenfassung: "Letzte erfolgreiche Sicherung älter als 26 Stunden"
+          zusammenfassung: "Letzte erfolgreiche Sicherung älter als 26 Stunden oder Zeitstempel fehlt"
 
       - alert: Watchdog
         expr: vector(1)

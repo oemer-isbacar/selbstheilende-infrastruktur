@@ -1,0 +1,12 @@
+# /root/.ssh/config auf o-db-01: Kurznamen für die restic-Ziele (SFTP, Benutzer restic, eigener Schlüssel)
+Host o-nas-01
+    HostName 10.10.10.14
+    User restic
+    IdentityFile /root/.ssh/id_ed25519_restic
+    IdentitiesOnly yes
+
+Host o-cloud-01
+    HostName 10.10.10.15
+    User restic
+    IdentityFile /root/.ssh/id_ed25519_restic
+    IdentitiesOnly yes
