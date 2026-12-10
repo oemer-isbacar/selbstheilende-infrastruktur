@@ -1,0 +1,41 @@
+---
+# o-web-01 (nginx, PHP-FPM)
+- name: Webdienste prüfen und bei Bedarf neu starten.
+  hosts: o-web-01
+  gather_facts: false
+  tasks:
+    - name: Status nginx abfragen
+      ansible.builtin.command: systemctl is-active nginx
+      register: nginx_status
+      changed_when: false
+      failed_when: false
+    - name:  nginx neu starten, aber nur, wenn er nicht läuft.
+      ansible.builtin.command: sudo -n /usr/bin/systemctl restart nginx
+      when: nginx_status.stdout != "active"
+    - name: Status php8.3-fpm abfragen
+      ansible.builtin.command: systemctl is-active php8.3-fpm
+      register: php_status
+      changed_when: false
+      failed_when: false
+    - name: php8.3-fpm neu starten, aber nur, wenn er nicht läuft.
+      ansible.builtin.command: sudo -n /usr/bin/systemctl restart php8.3-fpm
+      when: php_status.stdout != "active"
+    - name: Prüfen, ob nginx und PHP-FPM jetzt laufen.
+      ansible.builtin.command: systemctl is-active nginx php8.3-fpm
+      changed_when: false
+# o-db-01 (MariaDB)
+- name: Datenbankdienste prüfen und bei Bedarf neu starten.
+  hosts: o-db-01
+  gather_facts: false
+  tasks:
+    - name: Status mariadb abfragen
+      ansible.builtin.command: systemctl is-active mariadb
+      register: mariadb_status
+      changed_when: false
+      failed_when: false
+    - name: mariadb neu starten, aber nur, wenn er nicht läuft.
+      ansible.builtin.command: sudo -n /usr/bin/systemctl restart mariadb
+      when: mariadb_status.stdout != "active"
+    - name: Prüfen, ob mariadb jetzt läuft.
+      ansible.builtin.command: systemctl is-active mariadb
+      changed_when: false
