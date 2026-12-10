@@ -1,0 +1,16 @@
+# Ergänzungen in /etc/samba/smb.conf auf o-nas-01 (Debian-Standarddatei, Phase 05)
+# Prüfen mit: testparm -s   Übernehmen mit: systemctl restart smbd
+
+# In den Abschnitt [global] eingefügt:
+[global]
+   server min protocol = SMB3
+   smb ports = 445
+
+# Am Ende der Datei angefügt:
+[proxmox-sicherung]
+   comment = Woechentliche Proxmox-Sicherung der Shop-VMs
+   path = /srv/proxmox-sicherung
+   valid users = pvebackup
+   read only = no
+   browseable = no
+   hosts allow = 10.10.10.11 10.10.10.12
