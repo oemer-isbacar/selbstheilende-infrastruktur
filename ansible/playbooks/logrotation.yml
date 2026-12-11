@@ -1,0 +1,61 @@
+---
+# shop (o-web-01 und o-db-01): Journal-Grenze und stündlicher Timer
+- name: Journal begrenzen und logrotate stündlich auf den Shop-VMs
+  hosts: shop
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Ordner für journald-Zusatzdateien anlegen
+      ansible.builtin.file:
+        path: /etc/systemd/journald.conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+    - name: Obergrenze für das Journal einspielen
+      ansible.builtin.copy:
+        src: ../files/journald/groesse.conf
+        dest: /etc/systemd/journald.conf.d/groesse.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: journald neu starten
+    - name: Ordner für die Zusatzdatei des logrotate-timer anlegen
+      ansible.builtin.file:
+        path: /etc/systemd/system/logrotate.timer.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+    - name: logrotate-timer auf stündlich einstellen
+      ansible.builtin.copy:
+        src: ../files/logrotate/stuendlich.conf
+        dest: /etc/systemd/system/logrotate.timer.d/stuendlich.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: logrotate-Timer neu laden
+  handlers:
+    - name: journald neu starten
+      ansible.builtin.systemd_service:
+        name: systemd-journald
+        state: restarted
+    - name: logrotate-Timer neu laden
+      ansible.builtin.systemd_service:
+        name: logrotate.timer
+        state: restarted
+        daemon_reload: true
+# nginx-Regel
+- name: nginx-Logs zusätzlich nach Größe rotieren
+  hosts: o-web-01
+  gather_facts: false
+  become: true
+  tasks:
+    - name: logrotate-Regel für nginx einspielen
+      ansible.builtin.copy:
+        src: ../files/logrotate/nginx
+        dest: /etc/logrotate.d/nginx
+        owner: root
+        group: root
+        mode: "0644"
+        validate: /usr/sbin/logrotate -d %s
