@@ -1,0 +1,23 @@
+# n8n auf o-ops-01 (Ablaufsteuerung der Selbstheilung)
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.4.4
+    restart: unless-stopped
+    ports:
+      - "10.10.10.23:5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Europe/Berlin
+      - TZ=Europe/Berlin
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_HOST=10.10.10.23
+      - N8N_PROTOCOL=http
+      - N8N_WEBHOOK_URL=http://10.10.10.23:5678/
+      - N8N_SECURE_COOKIE=false
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=2160
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
