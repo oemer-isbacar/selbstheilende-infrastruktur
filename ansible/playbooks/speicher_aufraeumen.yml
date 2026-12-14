@@ -1,0 +1,24 @@
+---
+# R2 FestplatteFastVoll: alte Logs und Temporärdateien löschen, Belegung prüfen
+- name: Speicher aufräumen
+  hosts: shop:betrieb
+  gather_facts: false
+  tasks:
+    - name: Belegung von / vorher anzeigen
+      ansible.builtin.command: df --output=pcent /
+      register: belegung_vorher
+      changed_when: false
+    - name: Journal auf 100 MB verkleinern
+      ansible.builtin.command: sudo -n /usr/bin/journalctl --vacuum-size=100M
+    - name: Logs sofort rotieren
+      ansible.builtin.command: sudo -n /usr/sbin/logrotate --force /etc/logrotate.conf
+    - name: Temporärdateien löschen
+      ansible.builtin.command: sudo -n /usr/bin/systemd-tmpfiles --clean
+    - name: nginx neu laden
+      ansible.builtin.command: sudo -n /usr/bin/systemctl reload nginx
+      when: inventory_hostname == "o-web-01"
+    - name: Belegung von / nachher prüfen (Ziel unter 70 Prozent)
+      ansible.builtin.command: df --output=pcent /
+      register: belegung_nachher
+      changed_when: false
+      failed_when: (belegung_nachher.stdout_lines[-1] | trim | replace('%', '') | int) >= 70
