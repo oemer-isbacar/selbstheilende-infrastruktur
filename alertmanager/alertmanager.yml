@@ -11,6 +11,13 @@ route:
 
 receivers:
   - name: "n8n"
+    webhook_configs:
+      - url: http://10.10.10.23:5678/webhook/alertmanager
+        send_resolved: false
+        http_config:
+          authorization:
+            type: Bearer
+            credentials_file: /etc/alertmanager/n8n_webhook_token
   - name: "watchdog"
 
 inhibit_rules:
