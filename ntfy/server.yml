@@ -1,0 +1,13 @@
+# ntfy-Server auf o-cloud-01 (Server von işbacar. IT-Systeme)
+# Adresse, unter der ntfy erreichbar ist (App und Links in Nachrichten nutzen sie)
+base-url: "http://10.10.10.15"
+# Auf allen Netzwerkkarten Port 80 öffnen (im echten Betrieb 443 mit TLS)
+listen-http: ":80"
+# Nachrichten 12 Stunden speichern, damit ein kurz getrenntes Handy sie nachgeliefert bekommt
+cache-file: "/var/cache/ntfy/cache.db"
+# Datenbank für Benutzer, Rechte und Tokens, schaltet die Anmeldung ein
+auth-file: "/var/lib/ntfy/user.db"
+# Ohne ausdrückliches Recht darf niemand lesen oder schreiben, auch nicht ohne Anmeldung
+auth-default-access: "deny-all"
+# Anmeldung in der Weboberfläche erlauben
+enable-login: true
