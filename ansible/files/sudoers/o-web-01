@@ -1,0 +1,7 @@
+# Erlaubte sudo-Befehle für den Benutzer ansible auf o-web-01
+ansible ALL=(root) NOPASSWD: /usr/bin/systemctl restart nginx, \
+                             /usr/bin/systemctl restart php8.3-fpm, \
+                             /usr/bin/journalctl --vacuum-size=100M, \
+                             /usr/sbin/logrotate --force /etc/logrotate.conf, \
+                             /usr/bin/systemd-tmpfiles --clean, \
+                             /usr/bin/systemctl reload nginx

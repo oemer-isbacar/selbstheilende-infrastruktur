@@ -1,0 +1,4 @@
+# Erlaubte sudo-Befehle für den Benutzer ansible auf o-ops-01
+ansible ALL=(root) NOPASSWD: /usr/bin/journalctl --vacuum-size=100M, \
+                             /usr/sbin/logrotate --force /etc/logrotate.conf, \
+                             /usr/bin/systemd-tmpfiles --clean

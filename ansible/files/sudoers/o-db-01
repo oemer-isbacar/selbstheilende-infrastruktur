@@ -1,0 +1,5 @@
+# Erlaubte sudo-Befehle für den Benutzer ansible auf o-db-01
+ansible ALL=(root) NOPASSWD: /usr/bin/systemctl restart mariadb, \
+                             /usr/bin/journalctl --vacuum-size=100M, \
+                             /usr/sbin/logrotate --force /etc/logrotate.conf, \
+                             /usr/bin/systemd-tmpfiles --clean
