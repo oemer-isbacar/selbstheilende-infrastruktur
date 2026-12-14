@@ -1,0 +1,12 @@
+---
+# R4 SicherungZuAlt: Sicherung neu starten und beide Repositories prüfen 
+- name: Sicherung neu starten und prüfen
+  hosts: o-db-01
+  gather_facts: false
+  tasks:
+    - name: Sicherung starten und auf das Ende warten
+      ansible.builtin.command: sudo -n /usr/bin/systemctl start shop-sicherung.service
+    - name: NAS-Repository prüfen
+      ansible.builtin.command: sudo -n /usr/local/bin/restic -r sftp:o-nas-01:/daten/shop --password-file /etc/restic/passwort check
+    - name: Cloud-Repository prüfen
+      ansible.builtin.command: sudo -n /usr/local/bin/restic -r sftp:o-cloud-01:/daten/shop --password-file /etc/restic/passwort check

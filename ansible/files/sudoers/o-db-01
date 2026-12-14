@@ -2,4 +2,7 @@
 ansible ALL=(root) NOPASSWD: /usr/bin/systemctl restart mariadb, \
                              /usr/bin/journalctl --vacuum-size=100M, \
                              /usr/sbin/logrotate --force /etc/logrotate.conf, \
-                             /usr/bin/systemd-tmpfiles --clean
+                             /usr/bin/systemd-tmpfiles --clean, \
+                             /usr/bin/systemctl start shop-sicherung.service, \
+                             /usr/local/bin/restic -r sftp\:o-nas-01\:/daten/shop --password-file /etc/restic/passwort check, \
+                             /usr/local/bin/restic -r sftp\:o-cloud-01\:/daten/shop --password-file /etc/restic/passwort check
