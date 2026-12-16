@@ -1,0 +1,716 @@
+{
+  "name": "Selbstheilung",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "alertmanager",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        -128
+      ],
+      "id": "2798af93-a2bd-45eb-9e99-a912912bf768",
+      "name": "Webhook",
+      "webhookId": "5453be6c-b065-4c4d-a5a2-5535c3f4c939",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SW8QUlC17uuMwDe8",
+          "name": "Webhook Alertmanager (Token)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.alerts",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        -128
+      ],
+      "id": "f092f7b7-9d54-4d6c-8634-7718076f9495",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d6a50d3c-94ae-4f3b-a9b1-d06fb6a4ffe4",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "firing",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        -128
+      ],
+      "id": "31217979-3a43-44f3-9cfa-22159c74bd08",
+      "name": "Nur firing"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.labels.schwere }}",
+                    "rightValue": "dringend",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "79f3401f-49e4-42ad-ab2c-e8e777860a35"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Serverausfall"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "0ad73c6d-27ee-4119-ba20-85f2b12f5d40",
+                    "leftValue": "={{ $json.labels.schwere }}",
+                    "rightValue": "reparatur",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Reparatur"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -128
+      ],
+      "id": "d8a8be27-1c81-48cf-a808-2f6672f2a98d",
+      "name": "Schwere"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.10.10.15/shop-dringend",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Title",
+              "value": "Dringend: Server ausgefallen"
+            },
+            {
+              "name": "Priority",
+              "value": "5"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain",
+        "body": "={{ $json.labels.alertname }} auf {{ $json.labels.name }}: {{ $json.annotations.zusammenfassung }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        -224
+      ],
+      "id": "cb5fb95b-27a3-47b7-9980-40280051f2a3",
+      "name": "ntfy Dringend Serverausfall",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "nriOWNjr8Ukyhk9F",
+          "name": "ntfy n8n (Token)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "=cd ~/selbstheilende-infrastruktur/ansible && ansible-playbook playbooks/{{ $json.labels.playbook }}.yml {{ $json.labels.playbook === 'speicher_aufraeumen' ? '--limit ' + $json.labels.name : '' }}"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        896,
+        -32
+      ],
+      "id": "42cf5905-b098-41a9-9064-a1020c9a4438",
+      "name": "Playbook Versuch 1",
+      "credentials": {
+        "sshPrivateKey": {
+          "id": "NXeQFOOzbnaTUJ2o",
+          "name": "SSH ansible@o-ops-01"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        -32
+      ],
+      "id": "cd36e5d5-bf1a-41a2-b2ec-a7892e847a20",
+      "name": "Warten 60 s nach Versuch 1",
+      "webhookId": "fb777f4e-86e7-4162-a67d-90fe880eee6f"
+    },
+    {
+      "parameters": {
+        "url": "http://10.10.10.23:9090/api/v1/alerts",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1344,
+        -32
+      ],
+      "id": "36e43758-0aee-4d94-b9c1-db392e37797b",
+      "name": "Prometheus fragen nach Versuch 1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b457f08c-5c02-46a8-8393-290075dbe537",
+              "leftValue": "={{ $json.data.alerts.some(a => a.labels.alertname === $('Schwere').item.json.labels.alertname && a.labels.name === $('Schwere').item.json.labels.name) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1568,
+        -32
+      ],
+      "id": "29927f67-fb9f-4689-98ab-273e6f27a379",
+      "name": "Alarm noch da nach Versuch 1?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.10.10.15/shop-info",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Title",
+              "value": "Info: Stoerung automatisch behoben"
+            },
+            {
+              "name": "Priority",
+              "value": "3"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain",
+        "body": "={{ $('Schwere').item.json.labels.alertname }} auf {{ $('Schwere').item.json.labels.name }} wurde mit dem Playbook {{ $('Schwere').item.json.labels.playbook }} behoben.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1792,
+        64
+      ],
+      "id": "2004c9b7-75c8-44fc-a24e-99542c5e3e8c",
+      "name": "ntfy Info behoben",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "nriOWNjr8Ukyhk9F",
+          "name": "ntfy n8n (Token)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1e17642e-73f7-4264-8c62-6bd2107a4163",
+              "leftValue": "={{ $json.data.alerts.some(a => a.labels.alertname === 'KnotenAusgefallen') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1792,
+        -208
+      ],
+      "id": "1fb44076-3862-46f4-9447-07745d0222df",
+      "name": "Failover nach Versuch 1?"
+    },
+    {
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "=cd ~/selbstheilende-infrastruktur/ansible && ansible-playbook playbooks/{{ $('Schwere').item.json.labels.playbook }}.yml {{ $('Schwere').item.json.labels.playbook === 'speicher_aufraeumen' ? '--limit ' + $('Schwere').item.json.labels.name : '' }}"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        -208
+      ],
+      "id": "946b4b29-f5af-4989-bfd0-1a13203412ce",
+      "name": "Playbook Versuch 2",
+      "credentials": {
+        "sshPrivateKey": {
+          "id": "NXeQFOOzbnaTUJ2o",
+          "name": "SSH ansible@o-ops-01"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        2320,
+        -208
+      ],
+      "id": "c153bc71-4235-403f-a5fb-79bcf9336830",
+      "name": "Warten 60 s nach Versuch 2",
+      "webhookId": "dcf6876a-7da9-48d3-8106-5f3b3ed9c49c"
+    },
+    {
+      "parameters": {
+        "url": "http://10.10.10.23:9090/api/v1/alerts",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2544,
+        -208
+      ],
+      "id": "55832cd4-58e0-4c3c-9c4d-82fd1ce890c7",
+      "name": "Prometheus fragen nach Versuch 2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b457f08c-5c02-46a8-8393-290075dbe537",
+              "leftValue": "={{ $json.data.alerts.some(a => a.labels.alertname === $('Schwere').item.json.labels.alertname && a.labels.name === $('Schwere').item.json.labels.name) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2768,
+        -208
+      ],
+      "id": "407d9140-b6bf-4e11-bd14-2ac83713563a",
+      "name": "Alarm noch da nach Versuch 2?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1e17642e-73f7-4264-8c62-6bd2107a4163",
+              "leftValue": "={{ $json.data.alerts.some(a => a.labels.alertname === 'KnotenAusgefallen') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2976,
+        -304
+      ],
+      "id": "01c63ea4-51f3-48e4-8552-c0abb32de4c2",
+      "name": "Failover nach Versuch 2?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.10.10.15/shop-dringend",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Title",
+              "value": "Dringend: Selbstheilung gescheitert"
+            },
+            {
+              "name": "Priority",
+              "value": "5"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain",
+        "body": "={{ $('Schwere').item.json.labels.alertname }} auf {{ $('Schwere').item.json.labels.name }}: Playbook {{ $('Schwere').item.json.labels.playbook }} zweimal ohne Erfolg. Bitte von Hand pruefen.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3344,
+        -224
+      ],
+      "id": "312261f9-f263-4fdd-8ac5-f3e53a84e2b9",
+      "name": "ntfy Dringend Eskalation",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "nriOWNjr8Ukyhk9F",
+          "name": "ntfy n8n (Token)"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "body": {
+            "receiver": "n8n",
+            "status": "firing",
+            "alerts": [
+              {
+                "status": "firing",
+                "labels": {
+                  "alertname": "KnotenAusgefallen",
+                  "name": "o-pve-02",
+                  "schwere": "dringend"
+                },
+                "annotations": {
+                  "zusammenfassung": "Proxmox-Knoten ausgefallen (node_exporter und Ping)"
+                },
+                "startsAt": "2026-12-14T19:08:25.733Z",
+                "fingerprint": "bd572fa9ed02fdc8"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Nur firing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nur firing": {
+      "main": [
+        [
+          {
+            "node": "Schwere",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schwere": {
+      "main": [
+        [
+          {
+            "node": "ntfy Dringend Serverausfall",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Playbook Versuch 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Playbook Versuch 1": {
+      "main": [
+        [
+          {
+            "node": "Warten 60 s nach Versuch 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Warten 60 s nach Versuch 1": {
+      "main": [
+        [
+          {
+            "node": "Prometheus fragen nach Versuch 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prometheus fragen nach Versuch 1": {
+      "main": [
+        [
+          {
+            "node": "Alarm noch da nach Versuch 1?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alarm noch da nach Versuch 1?": {
+      "main": [
+        [
+          {
+            "node": "Failover nach Versuch 1?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ntfy Info behoben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Playbook Versuch 2": {
+      "main": [
+        [
+          {
+            "node": "Warten 60 s nach Versuch 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Warten 60 s nach Versuch 2": {
+      "main": [
+        [
+          {
+            "node": "Prometheus fragen nach Versuch 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prometheus fragen nach Versuch 2": {
+      "main": [
+        [
+          {
+            "node": "Alarm noch da nach Versuch 2?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Failover nach Versuch 1?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Playbook Versuch 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alarm noch da nach Versuch 2?": {
+      "main": [
+        [
+          {
+            "node": "Failover nach Versuch 2?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ntfy Info behoben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Failover nach Versuch 2?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "ntfy Dringend Eskalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6be222f5-0865-4270-b5f7-6dcac14e1bf3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5366432f8548c45a64f8ee83f2d62634edc5f4b8a8429e0a2036db4c67772da3"
+  },
+  "nodeGroups": [],
+  "id": "mAqoVXKzVTAMWQkl",
+  "tags": []
+}
