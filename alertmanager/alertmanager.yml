@@ -19,6 +19,9 @@ receivers:
             type: Bearer
             credentials_file: /etc/alertmanager/n8n_webhook_token
   - name: "watchdog"
+    webhook_configs:
+      - url_file: /etc/alertmanager/uptimekuma_push_url
+        send_resolved: false
 
 inhibit_rules:
   - source_matchers: ['alertname="KnotenAusgefallen"']
