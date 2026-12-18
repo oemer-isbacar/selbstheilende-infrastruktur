@@ -26,4 +26,4 @@ Ein kleiner Webshop-Betrieb bekommt eine Infrastruktur, die typische Störungen 
 
 ## Hinweis zu Geheimnissen
 
-Passwörter und Tokens liegen ausschließlich verschlüsselt in `ansible-vault` oder lokal und werden nie committet.
+Passwörter, Tokens und private Schlüssel werden nie committet. Sie liegen im Passwortmanager (Bitwarden), auf den Zielsystemen als Dateien mit eingeschränkten Rechten (z.B. `/etc/restic/passwort`, nur root) oder verschlüsselt in den Zugangsdaten von n8n.
